@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import photo from './me.jpg';
+const photo = '/me.jpg';
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;600&display=swap');
