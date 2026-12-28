@@ -48,7 +48,10 @@ a.b:hover{transform:translateY(-4px) rotate(-2deg)}a:focus-visible{outline:3px s
 @keyframes pop{from{opacity:0;scale:.8}}
 @keyframes blink{50%{opacity:0}}
 @keyframes wave{to{transform:translateX(-400px)}}
-@media(max-width:760px){.hg,.card,.two{grid-template-columns:1fr}.ph{max-width:300px;margin:auto}}
+.stage{text-align:center}.stage svg{width:100%;max-width:560px}
+button.b{border:0;margin:6px;padding:11px 22px;border-radius:99px;background:#fff;color:#1b1464;font:600 1rem Figtree,sans-serif;cursor:pointer}
+button.b[aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px){.hg,.card,.two{grid-template-columns:1fr}.ph{order:-1;max-width:240px;margin:30px auto 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `;
 
@@ -112,6 +115,64 @@ function Typing() {
   return <p className="type">{words[i].slice(0, t)}</p>;
 }
 
+const moves = [
+  { name: 'Code', color: '#7ee8c7', text: 'I build web apps with React.js, JavaScript, Tailwind CSS and SQLite.', arms: [[-35, 30], [35, 30]], legs: [-18, 18] },
+  { name: 'Design', color: '#ff5d8f', text: 'Graphic Head at E-Cell SATI.', arms: [[-45, -35], [40, 5]], legs: [-30, 10] },
+  { name: 'Dance', color: '#ffd23f', text: 'Management and Choreography Head at Rudras Dance Club.', arms: [[-30, -50], [30, -50]], legs: [-35, 35] },
+  { name: 'Win', color: '#a78bfa', text: 'SwasthyaSetu won the Best Innovative Solution Award at Parentathon.', arms: [[-22, -55], [45, -10]], legs: [-10, 40] },
+];
+
+function Stage() {
+  const [m, setM] = useState(0);
+  const [play, setPlay] = useState(false);
+  const [beat, setBeat] = useState(0);
+  const audio = useRef(null);
+  useEffect(() => {
+    if (!play) return;
+    const id = setInterval(() => setBeat((b) => b + 1), 480);
+    return () => clearInterval(id);
+  }, [play]);
+  useEffect(() => {
+    const a = audio.current;
+    if (!play || !a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    const step = beat % 8;
+    o.type = 'triangle';
+    o.frequency.value = [131, 392, 165, 440, 196, 523, 165, 392][step];
+    g.gain.setValueAtTime(0.2, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.3);
+    o.connect(g).connect(a.destination);
+    o.start(); o.stop(a.currentTime + 0.3);
+    if (step === 0 && beat) setM((v) => (v + 1) % moves.length);
+  }, [beat]);
+  const toggle = () => { audio.current ||= new (window.AudioContext || window.webkitAudioContext)(); audio.current.resume(); setPlay(!play); };
+  const { color, text, arms, legs } = moves[m];
+  const flip = play && beat % 2 ? -1 : 1;
+  const limb = (d) => <path d={d} stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" fill="none" style={{ d: `path("${d}")`, transition: 'd .3s cubic-bezier(.3,1.6,.5,1)' }} />;
+  return (
+    <section className="w stage">
+      <h2>Make me dance</h2>
+      <svg viewBox="-150 -110 300 230" role="img" aria-label="A dancing stick figure">
+        <path d="M-30 -110L-130 100H40Z M30 -110L130 100H-40Z" fill={color} opacity=".22" />
+        {[...Array(9)].map((_, i) => <rect key={i} x={-135 + i * 30} y="100" width="28" height="14" rx="3" fill={color} opacity={(i + beat) % 3 ? 0.35 : 1} />)}
+        <g style={{ transform: `translateY(${play && beat % 2 ? 6 : 0}px) scaleX(${flip})`, transition: 'transform .25s' }}>
+          {limb(`M0 -30L0 30`)}
+          {limb(`M0 -18L${arms[0][0]} ${(arms[0][1] - 18) / 2 + 8}L${arms[0][0] * 1.7} ${arms[0][1]}`)}
+          {limb(`M0 -18L${arms[1][0]} ${(arms[1][1] - 18) / 2 + 8}L${arms[1][0] * 1.7} ${arms[1][1]}`)}
+          {limb(`M0 30L${legs[0]} 62L${legs[0] * 1.3} 96`)}
+          {limb(`M0 30L${legs[1]} 62L${legs[1] * 1.3} 96`)}
+          <clipPath id="face"><circle cy="-58" r="27" /></clipPath>
+          <image href={photo} x="-42" y="-100" width="84" height="114" clipPath="url(#face)" />
+          <circle cy="-58" r="27" fill="none" stroke={color} strokeWidth="4" />
+        </g>
+      </svg>
+      <p aria-live="polite" style={{ color }}><b>{text}</b></p>
+      {moves.map((v, i) => <button key={v.name} className="b" aria-pressed={i === m} style={{ background: v.color }} onClick={() => setM(i)}>{v.name}</button>)}
+      <button className="b" onClick={toggle}>{play ? 'Stop the music' : 'Play the music'}</button>
+    </section>
+  );
+}
+
 const tilt = (e) => {
   if (e.pointerType !== 'mouse') return;
   const r = e.currentTarget.getBoundingClientRect();
@@ -160,6 +221,8 @@ export default function App() {
       <svg className="wave" viewBox="0 0 800 80" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 40Q100 0 200 40T400 40T600 40T800 40T1000 40T1200 40V80H0Z" fill="#7ee8c7" opacity=".35" />
       </svg>
+
+      <Stage />
 
       <section className="w" id="work">
         <h2>Things I’ve built</h2>
