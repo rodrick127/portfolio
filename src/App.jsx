@@ -51,6 +51,8 @@ a.b:hover{transform:translateY(-4px) rotate(-2deg)}a:focus-visible{outline:3px s
 .stage{text-align:center}.stage svg{width:100%;max-width:560px}
 button.b{border:0;margin:6px;padding:11px 22px;border-radius:99px;background:#fff;color:#1b1464;font:600 1rem Figtree,sans-serif;cursor:pointer}
 button.b[aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
+.intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;padding:50px 30px;box-sizing:border-box}
+.intro .ph{width:min(400px,75vw,52vh)}
 @media(max-width:760px){.hg,.card,.two{grid-template-columns:1fr}.ph{order:-1;max-width:240px;margin:30px auto 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `;
@@ -187,20 +189,8 @@ export default function App() {
   return (
     <main className="p">
       <style>{css}</style>
-      <header className="hero">
-        <Network />
-        <Extras />
-        <div className="w hg">
-          <div>
-            <h1><span>Rodrick</span><span>Brown</span></h1>
-            <Typing />
-            <p>Final-year Computer Science student looking for an entry-level web or software developer role. I build web apps with React.js, JavaScript, Tailwind CSS and SQLite.</p>
-            <B href="#work">See my work</B>
-            <B href="mailto:rodrickbrown72@gmail.com">Email me</B>
-            <B href="https://github.com/rodrick127">GitHub</B>
-            <B href="https://www.linkedin.com/in/rodrick-brown-2b035329a/">LinkedIn</B>
-          </div>
-          <div className="ph">
+      <section className="intro">
+        <div className="ph">
             <svg className="sun" viewBox="-50 -50 100 100" aria-hidden="true">
               {[...Array(12)].map((_, i) => <ellipse key={i} cx="0" cy="-32" rx="6" ry="16" fill="#ffd23f" transform={`rotate(${i * 30})`} />)}
             </svg>
@@ -211,6 +201,23 @@ export default function App() {
               <b style={{ left: '35%', bottom: '-10px' }}>SQLite</b>
             </div>
           </div>
+        <a className="b" href="#about">Scroll to meet me</a>
+      </section>
+
+      <header className="hero" id="about">
+        <Network />
+        <Extras />
+        <div className="w">
+          <div>
+            <h1><span>Rodrick</span><span>Brown</span></h1>
+            <Typing />
+            <p>Final-year Computer Science student looking for an entry-level web or software developer role. I build web apps with React.js, JavaScript, Tailwind CSS and SQLite.</p>
+            <B href="#work">See my work</B>
+            <B href="mailto:rodrickbrown72@gmail.com">Email me</B>
+            <B href="https://github.com/rodrick127">GitHub</B>
+            <B href="https://www.linkedin.com/in/rodrick-brown-2b035329a/">LinkedIn</B>
+          </div>
+          
         </div>
       </header>
 
