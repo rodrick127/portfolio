@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import photo from './me.jpg';
-
-const css = `
+const photo = '/me.jpg';
 @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;600&display=swap');
 html{scroll-behavior:smooth}
 body{margin:0;background:#1b1464;color:#fff;font-family:Figtree,sans-serif;line-height:1.6}
